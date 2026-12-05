@@ -25,8 +25,8 @@
     "build-demo": "node demo/build.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.10.0",
-    "openai": "^7.59.0"
+    "@anthropic-ai/sdk": "^1.16.0",
+    "openai": "^7.67.0"
   },
   "keywords": [
     "roblox",
@@ -39,7 +39,7 @@
   ],
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.15.0",
-    "globals": "^17.14.0"
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }
