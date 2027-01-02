@@ -93,6 +93,8 @@ export async function testCompatible({ url, key }) {
   const res = await fetch(endpoint(url, '/models'), { headers: headers(key), signal: AbortSignal.timeout(20000) });
   if (res.status === 404) throw new Error(`The server answered, but ${baseUrl(url)}/models doesn't exist. Check the base URL: most end in /v1.`);
   if (!res.ok) throw await failure(res);
-  const list = (await res.json()).data ?? [];
-  return `${list.length} models available`;
+  // A public catalog may include models this key cannot use, including non-chat models.
+  const list = (await res.json())?.data;
+  if (!Array.isArray(list)) throw new Error('Expected a model list from /models. Check the base URL in Settings.');
+  return `Model list reachable (${list.length} ${list.length === 1 ? 'entry' : 'entries'}). Chat access not tested.`;
 }

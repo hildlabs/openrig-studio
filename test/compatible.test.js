@@ -70,10 +70,29 @@ test('a cut-off answer and a rejected key give clear errors', async () => {
 
 test('connection check lists models and calls a missing model list a wrong base URL', async () => {
   reply = () => ({ type: 'application/json', body: JSON.stringify({ data: [{ id: 'a' }, { id: 'b' }] }) });
-  assert.equal(await testCompatible({ url, key: 'k' }), '2 models available');
+  assert.equal(await testCompatible({ url, key: 'k' }), 'Model list reachable (2 entries). Chat access not tested.');
   assert.equal(last.path, '/v1/models');
   reply = () => ({ status: 404, type: 'text/plain', body: 'not found' });
   await assert.rejects(testCompatible({ url, key: 'k' }), /Check the base URL: most end in \/v1/);
+});
+
+test('a public model list can succeed without a key even when chat rejects the request', async () => {
+  const model = 'qwen/qwen3.6-plus';
+  reply = () => ({ type: 'application/json', body: JSON.stringify({ data: [{ id: model }] }) });
+  assert.equal(await testCompatible({ url }), 'Model list reachable (1 entry). Chat access not tested.');
+  assert.equal(last.auth, undefined);
+  reply = () => ({ status: 401, type: 'application/json', body: '{}' });
+  await assert.rejects(runCompatible({ url }, { ...request, model }), /API key was rejected/);
+  assert.equal(last.body.model, model);
+});
+
+test('a successful HTTP status alone does not confirm a model list', async () => {
+  for (const data of [null, 'not a list', { length: 3 }]) {
+    reply = () => ({ type: 'application/json', body: JSON.stringify({ data }) });
+    await assert.rejects(testCompatible({ url }), /model list/);
+  }
+  reply = () => ({ type: 'application/json', body: JSON.stringify({ data: [] }) });
+  assert.match(await testCompatible({ url }), /0 entries/);
 });
 
 test('settings helpers', () => {
