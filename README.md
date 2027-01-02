@@ -40,6 +40,7 @@ Open <http://localhost:4330>. The Settings tab shows which providers were found 
 
 Notes for the OpenAI-compatible API:
 
+- **Test** requests `/models`, so it can succeed even without a valid key. It does not send a prompt. For example, [Infron lists models publicly](https://infron.ai/docs/models-and-providers-apis/models-api/list-all-models-and-their-properties). To use it, set the base URL to `https://llm.onerouter.pro/v1`, enter your Infron key and keep the full model ID, e.g. `qwen/qwen3.6-plus`.
 - Answers are long (8,000 to 20,000 tokens, thinking models more). If the app says the answer was cut off, raise *Max output tokens* in Settings. Ollama loads models with a small context by default; start it with a larger one, e.g. `OLLAMA_CONTEXT_LENGTH=32768`.
 - Visual review sends an image of the draft. Tick *The models can see images* only if yours can; otherwise review is skipped.
 - Small local models run, but expect much rougher results than the large hosted ones.
